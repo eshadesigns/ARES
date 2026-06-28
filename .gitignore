@@ -29,3 +29,7 @@ chroma_db/
 # OS files
 .DS_Store
 Thumbs.db
+
+#Notes
+RASA_Business_Plan.md
+memory.md

@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 
 class HypothesisRecord(BaseModel):
     hypothesis: str
@@ -32,8 +32,24 @@ class ReplanRecord(BaseModel):
     action: str
     contradictions: List[str]
 
+class ExperimentRecord(BaseModel):
+    # Enforce immutability (Safety Wall)
+    model_config = {"frozen": True}
+
+    experiment_id: str
+    iteration: int
+    instrument: str
+    parameters: Tuple[Tuple[str, Any], ...]  # Immutable tuple of key-value pairs
+    raw_results_summary: str
+    scientific_interpretation: str
+    rag_verification_status: str  # e.g. "verified", "contradicted", "unverified"
+    confidence_score: float
+    citations: Tuple[str, ...] = Field(default_factory=tuple)
+
+
 class AgentState(BaseModel):
     sample_id: str
+    scientific_question: str = ""          # The driving scientific question for this experiment
     iteration: int = 0
     hypotheses: List[HypothesisRecord] = Field(default_factory=list)
     tool_calls: List[ToolCallRecord] = Field(default_factory=list)
@@ -41,4 +57,6 @@ class AgentState(BaseModel):
     rag_citations: List[Citation] = Field(default_factory=list)
     confidence_score: float = 0.0
     replan_history: List[ReplanRecord] = Field(default_factory=list)
+    experimental_memory: Dict[str, ExperimentRecord] = Field(default_factory=dict)
     termination_reason: Optional[str] = None
+

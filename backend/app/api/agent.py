@@ -10,24 +10,27 @@ router = APIRouter()
 
 class RunAgentRequest(BaseModel):
     sample_id: str
+    scientific_question: str
 
 @router.post("/run")
 async def run_agent(request: RunAgentRequest):
-    initial_state = AgentState(sample_id=request.sample_id)
-    # Run the compiled LangGraph state machine
+    initial_state = AgentState(
+        sample_id=request.sample_id,
+        scientific_question=request.scientific_question
+    )
     final_state = await app_graph.ainvoke(initial_state.model_dump())
     return final_state
 
 @router.get("/stream")
-async def stream_agent_execution(sample_id: str):
+async def stream_agent_execution(sample_id: str, scientific_question: str = ""):
     async def event_generator():
-        initial_state = AgentState(sample_id=sample_id)
-        # Stream the steps of the graph
+        initial_state = AgentState(
+            sample_id=sample_id,
+            scientific_question=scientific_question
+        )
         async for event in app_graph.astream(initial_state.model_dump()):
-            # Event format is typically: {node_name: {state_updates}}
             yield f"data: {json.dumps(event)}\n\n"
-            # Add a small delay so the frontend can animate transitions smoothly
             await asyncio.sleep(0.5)
         yield "data: [DONE]\n\n"
-        
+
     return StreamingResponse(event_generator(), media_type="text/event-stream")
