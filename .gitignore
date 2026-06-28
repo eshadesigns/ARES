@@ -1,0 +1,31 @@
+# Environment variables (Safety & Secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+ENV/
+env/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# Local database / ChromaDB
+chroma_db/
+
+# OS files
+.DS_Store
+Thumbs.db
