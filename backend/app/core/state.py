@@ -56,6 +56,7 @@ class AgentState(BaseModel):
     sensor_results: Dict[str, SensorData] = Field(default_factory=dict)
     rag_citations: List[Citation] = Field(default_factory=list)
     confidence_score: float = 0.0
+    hypothesis_rag_score: float = 0.0      # RAG gate score for the current hypothesis
     replan_history: List[ReplanRecord] = Field(default_factory=list)
     experimental_memory: Dict[str, ExperimentRecord] = Field(default_factory=dict)
     termination_reason: Optional[str] = None

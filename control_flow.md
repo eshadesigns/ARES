@@ -14,9 +14,18 @@ graph TD
     Start[Initialize AgentState]
     Memory[(Experimental Memory)]
     Hypothesis[Phase 1 - Hypothesis Gen via Gemini]
+    HypRAGGate[Hypothesis RAG Gate - ChromaDB]
+    RouteHypRAG{Hypothesis grounded?}
     ToolSelect[Phase 2 - Tool Selection via Gemini]
     SafetyWall1[Safety Wall 1 - JSON-only API]
-    ToolExec[Phase 2 - Tool Execution]
+
+    subgraph ToolExecution [Phase 2 - Instrument Execution]
+        LIBS[LIBS - Laser Elemental Scan]
+        XRD[XRD - Mineral Phase ID]
+        EGA[EGA - Volatile Content]
+        VLM[analyze_waveform - LLaVA-Phi3 VLM]
+    end
+
     SafetyWall2[Safety Wall 2 - Frozen SensorData]
     Analyze[Phase 3 - Data Analysis via Gemini]
     RAGVerify[Phase 3 - RAG Verification via ChromaDB]
@@ -30,10 +39,19 @@ graph TD
     Input --> Start
     Start --> Hypothesis
     Memory -->|Read prior experiments| Hypothesis
-    Hypothesis --> ToolSelect
+    Hypothesis --> HypRAGGate
+    HypRAGGate --> RouteHypRAG
+    RouteHypRAG -->|Yes - Proceed| ToolSelect
+    RouteHypRAG -->|No - Revise| Hypothesis
     ToolSelect --> SafetyWall1
-    SafetyWall1 --> ToolExec
-    ToolExec --> SafetyWall2
+    SafetyWall1 --> LIBS
+    SafetyWall1 --> XRD
+    SafetyWall1 --> EGA
+    LIBS --> VLM
+    LIBS --> SafetyWall2
+    XRD --> SafetyWall2
+    EGA --> SafetyWall2
+    VLM --> SafetyWall2
     SafetyWall2 --> Analyze
     Analyze --> RAGVerify
     RAGVerify --> SafetyWall3
@@ -54,13 +72,19 @@ graph TD
     classDef safetyClass fill:#7F1D1D,stroke:#EF4444,stroke-width:2px,color:#fff
     classDef decisionClass fill:#374151,stroke:#F59E0B,stroke-width:2px,color:#fff
     classDef memoryClass fill:#1E3A5F,stroke:#60A5FA,stroke-width:2px,color:#fff
+    classDef ragGateClass fill:#4C1D95,stroke:#A78BFA,stroke-width:2px,color:#fff
+    classDef toolClass fill:#1C3A2A,stroke:#34D399,stroke-width:2px,color:#fff
+    classDef vlmClass fill:#2D2A1C,stroke:#FBBF24,stroke-width:2px,color:#fff
 
     class Input inputClass
     class Start,End startEnd
-    class Hypothesis,ToolSelect,ToolExec,Analyze,RAGVerify,Replan,WriteMemory nodeClass
+    class Hypothesis,ToolSelect,Analyze,RAGVerify,Replan,WriteMemory nodeClass
+    class HypRAGGate ragGateClass
     class SafetyWall1,SafetyWall2,SafetyWall3 safetyClass
-    class RouteRAG,RouteReplan decisionClass
+    class RouteRAG,RouteHypRAG,RouteReplan decisionClass
     class Memory memoryClass
+    class LIBS,XRD,EGA toolClass
+    class VLM vlmClass
 ```
 
 ---
